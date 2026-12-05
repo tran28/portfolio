@@ -1,5 +1,6 @@
 .crossing {
-  --gutter: clamp(24px, 5.4vw, 104px);
+  --page-gutter: clamp(24px, 5.4vw, 104px);
+  --gutter: max(var(--page-gutter), env(safe-area-inset-left), env(safe-area-inset-right));
   --turning-brush: url('../assets/turning-brush.svg');
   --shore-ink: var(--graphite);
   --shore-secondary: var(--graphite-text);
@@ -25,7 +26,7 @@
   inset: 0;
   pointer-events: none;
   background-position: calc(var(--journey, 0) * 100%) center;
-  background-size: max(145%, 300svh) 100%;
+  background-size: max(145%, 300lvh) 100%;
   background-repeat: no-repeat;
   background-color: var(--surface);
   overflow: hidden;
@@ -413,7 +414,7 @@
 }
 @media (max-width: 719px) {
   .crossing {
-    --gutter: 22px;
+    --page-gutter: 22px;
   }
   .shore-identity {
     top: 23%;
@@ -464,11 +465,11 @@
     max-height: 62%;
   }
   .shore-nav {
-    bottom: 4px;
+    bottom: max(4px, env(safe-area-inset-bottom));
     padding: 0;
   }
   .shore-mast {
-    top: 3px;
+    top: max(3px, env(safe-area-inset-top));
     padding: 0;
   }
   .landmark-name {
@@ -545,17 +546,20 @@ html.shore-route::-webkit-scrollbar {
   height: auto;
   overflow: visible;
 }
-.shore-stage,
+/* Keep the painting still as mobile browser bars expand and retract. */
+.shore-stage {
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100lvh;
+  z-index: 0;
+  pointer-events: none;
+}
 .shore-chrome {
   position: sticky;
   top: 0;
-  height: 100svh;
-  margin-bottom: -100svh;
-}
-.shore-stage {
-  z-index: 0;
-}
-.shore-chrome {
+  height: 100dvh;
+  margin-bottom: -100dvh;
   pointer-events: none;
   z-index: 5;
 }
@@ -582,6 +586,9 @@ html.shore-route::-webkit-scrollbar {
   scroll-snap-stop: always;
   display: flow-root;
   padding: clamp(76px, 19svh, 260px) calc(var(--gutter) + 1vw) max(100px, 13svh);
+}
+.spread-contact {
+  min-height: 100dvh;
 }
 .shore-reading {
   position: static;
@@ -685,7 +692,8 @@ html.shore-route::-webkit-scrollbar {
 }
 @media (max-width: 719px) {
   .shore-spread {
-    padding: clamp(78px, 13svh, 140px) var(--gutter) 95px;
+    padding: max(clamp(78px, 13svh, 140px), calc(env(safe-area-inset-top) + 62px)) var(--gutter)
+      95px;
   }
   .shore-reading {
     width: 100%;
@@ -713,7 +721,7 @@ html.shore-route::-webkit-scrollbar {
     font-size: 14px;
   }
   .spread-contact {
-    padding-top: clamp(83px, 13svh, 122px);
+    padding-top: max(clamp(83px, 13svh, 122px), calc(env(safe-area-inset-top) + 62px));
   }
 }
 @media (max-height: 580px) and (min-width: 720px) {
@@ -959,7 +967,7 @@ html.shore-route::-webkit-scrollbar {
   .spread-work,
   .spread-projects,
   .spread-accolades {
-    padding-top: 84px;
+    padding-top: max(84px, calc(env(safe-area-inset-top) + 62px));
   }
   .chapter-title {
     font-size: 34px;
@@ -1042,7 +1050,7 @@ html.shore-route::-webkit-scrollbar {
 }
 @media (max-width: 375px) {
   .crossing {
-    --gutter: 18px;
+    --page-gutter: 18px;
   }
   .email-ink {
     overflow-wrap: anywhere;
@@ -1086,6 +1094,47 @@ html.shore-route::-webkit-scrollbar {
 }
 @media (max-height: 580px) and (max-width: 719px) {
   .shore-chrome .index-trigger {
-    top: 3px;
+    top: max(3px, env(safe-area-inset-top));
+  }
+}
+
+@media (max-width: 480px) {
+  .index-sheet {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr) 48px;
+    column-gap: 16px;
+    padding-block: 12px max(14px, env(safe-area-inset-bottom));
+  }
+  .index-sheet header {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+  .index-sheet .chapter-panorama {
+    grid-area: 1 / 2;
+    margin: 0;
+    height: 38px;
+    width: min(100%, 160px);
+    align-self: center;
+    justify-self: end;
+    pointer-events: none;
+  }
+  .index-stops {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-top: 4px;
+  }
+  .index-stops button {
+    grid-template-columns: 2ch 1fr;
+    align-items: center;
+    align-content: center;
+    gap: 16px;
+    min-height: 38px;
+    padding: 3px 0 3px 26px;
+    font-size: 19px;
+  }
+  .index-stops button::before,
+  .index-stops button[aria-current]::before {
+    inset: 50% auto auto 0;
+    transform: translateY(-50%);
   }
 }

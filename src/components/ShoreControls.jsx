@@ -93,6 +93,12 @@ export function ShoreMast({ archive = false, paused, onPause, onHome }) {
 export function ShoreNav({ items, index, select, nextLabel, onNext, kind = 'Chapters' }) {
   const dialog = useRef(null);
   const number = (i) => String(i + 1).padStart(2, '0');
+  function openChapters() {
+    const current = dialog.current.querySelector('[aria-current="step"]');
+    current.autofocus = true;
+    dialog.current.showModal();
+    current.autofocus = false;
+  }
   function choose(i) {
     dialog.current.close();
     select(i);
@@ -101,7 +107,7 @@ export function ShoreNav({ items, index, select, nextLabel, onNext, kind = 'Chap
     <nav className="shore-nav" aria-label={kind}>
       <button
         className="index-trigger"
-        onClick={() => dialog.current.showModal()}
+        onClick={openChapters}
         aria-haspopup="dialog"
         aria-label={kind + ', current chapter ' + items[index].label}
       >
