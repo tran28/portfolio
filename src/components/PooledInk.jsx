@@ -4,6 +4,28 @@ import { createInkWash, inkStepSeconds } from '../lib/inkWash';
 const dropShape =
   'M-1 .14C-1.12-.36-.61-.91-.15-.94C.23-1 .48-.64.83-.43C1.16-.14 1.02.25.81.54C.64.92.08 1.05-.29.88C-.65.83-.97.56-1 .14Z';
 
+export function InkPressureFilter() {
+  return (
+    <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
+      <defs>
+        <filter id="ink-pressure" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
+          {/* Only a broad stroke carries enough ink in its neighbourhood to spread. */}
+          <feGaussianBlur in="SourceAlpha" stdDeviation=".0055 .0165" />
+          <feComponentTransfer result="pressure">
+            <feFuncA type="linear" slope="5" intercept="-1.5" />
+          </feComponentTransfer>
+          <feMorphology in="SourceGraphic" operator="dilate" radius=".0028 .0084" />
+          <feComposite in2="pressure" operator="in" />
+          <feMerge>
+            <feMergeNode />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+    </svg>
+  );
+}
+
 function drawSplats(ctx, drops, elapsed, shape) {
   ctx.save();
   ctx.scale(ctx.canvas.width / 720, ctx.canvas.height / 240);
