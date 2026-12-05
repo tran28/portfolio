@@ -269,9 +269,15 @@
   font: 12px/1.2 var(--sans);
   color: var(--shore-secondary);
 }
-.index-stops button:is([aria-current], :hover) {
+.index-stops button[aria-current] {
   color: var(--shore-accent);
   font-style: italic;
+}
+@media (hover: hover) {
+  .index-stops button:hover {
+    color: var(--shore-accent);
+    font-style: italic;
+  }
 }
 .shore-track {
   position: absolute;
@@ -1123,12 +1129,10 @@ html.shore-route::-webkit-scrollbar {
     align-content: center;
     gap: 16px;
     min-height: 38px;
-    padding: 3px 0 3px 26px;
+    padding: 3px 0;
     font-size: 19px;
   }
-  .index-stops button::before,
-  .index-stops button[aria-current]::before {
-    inset: 50% auto auto 0;
-    transform: translateY(-50%);
+  .index-stops button::before {
+    content: none;
   }
 }
