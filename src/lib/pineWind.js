@@ -7,8 +7,18 @@ const pines = [
 ];
 
 function wind(t) {
+  const cycle = Math.floor((t + 5) / 12);
+  const age = t + 5 - cycle * 12;
+  const duration = 8 + 0.75 * Math.sin(cycle * 2.4);
+  // Let the springs coast back to rest between gusts.
+  if (age >= duration) return 0;
+  const ramp = Math.min(1, age / 1.7, (duration - age) / 2.1);
+  const strength = 0.82 * ramp * ramp * (3 - 2 * ramp);
   return (
-    0.02 * Math.sin(0.68 * t) + 0.011 * Math.sin(0.39 * t + 1.7) + 0.006 * Math.sin(1.37 * t - 0.9)
+    strength *
+    (0.02 * Math.sin(0.68 * t) +
+      0.011 * Math.sin(0.39 * t + 1.7) +
+      0.006 * Math.sin(1.37 * t - 0.9))
   );
 }
 
