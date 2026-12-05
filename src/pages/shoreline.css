@@ -487,11 +487,14 @@
   position: relative;
   display: block;
   width: min(100%, max(470px, 5.55em));
-  opacity: 0.77;
+  /* Lift the dry grain before deepening the pigment in the heavier strokes. */
+  filter: brightness(1.35) contrast(1.35);
+  opacity: 0.91;
   mix-blend-mode: multiply;
 }
 @media (prefers-contrast: more), (forced-colors: active) {
   .ink-painting {
+    filter: none;
     opacity: 1;
     mix-blend-mode: normal;
   }

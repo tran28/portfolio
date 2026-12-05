@@ -1,8 +1,8 @@
 :root {
   --paper: #f5f3ed;
-  --graphite: #494b47;
-  --graphite-text: #555752;
-  --graphite-muted: #62645e;
+  --graphite: #383a36;
+  --graphite-text: #494c46;
+  --graphite-muted: #595c55;
   --brush-mark: url('./assets/brush-mark.svg');
   --ink: var(--graphite);
   --muted: #67695f;

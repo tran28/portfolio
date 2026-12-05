@@ -3,7 +3,7 @@
     <feTurbulence type="fractalNoise" baseFrequency=".012 .045" numOctaves="3" seed="17" stitchTiles="stitch"/>
     <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0"/>
     <feComponentTransfer result="wash">
-      <feFuncA type="table" tableValues="1 1 .99 .96 .89 .78 .76 .81 .86"/>
+      <feFuncA type="table" tableValues="1 1 1 .99 .91 .75 .71 .78 .85"/>
     </feComponentTransfer>
     <feTurbulence type="fractalNoise" baseFrequency=".38 .61" numOctaves="1" seed="34" stitchTiles="stitch"/>
     <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0"/>
