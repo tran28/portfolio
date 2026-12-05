@@ -250,13 +250,16 @@
     width: calc(100% - 44px);
   }
   .folio-mast {
-    column-gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
   }
   .folio-mast h1 {
     width: min(70vw, 400px);
   }
   .folio-impression {
-    height: 40px;
+    height: clamp(54px, 16vw, 88px);
+  }
+  .folio-mast + .archive-study {
+    padding-top: 24px;
   }
   .archive-study {
     grid-template-columns: 1fr;
