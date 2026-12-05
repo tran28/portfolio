@@ -91,13 +91,15 @@ summary:focus-visible {
 :is(button, a).ink-focus:focus-visible {
   outline: none;
 }
-:is(button, a).ink-focus:focus-visible > span::after {
-  content: '';
+.ink-focus > span::after {
   position: absolute;
   inset: 100% -0.06em auto;
   height: 6px;
   background: currentColor;
   mask: url('./assets/focus-stroke.svg') center / 100% 100% no-repeat;
+}
+:is(button, a).ink-focus:focus-visible > span::after {
+  content: '';
 }
 @media (forced-colors: active) {
   :is(button, a).ink-focus:focus-visible > span {

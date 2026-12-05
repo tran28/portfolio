@@ -1124,15 +1124,39 @@ html.shore-route::-webkit-scrollbar {
     margin-top: 4px;
   }
   .index-stops button {
-    grid-template-columns: 2ch 1fr;
+    grid-template-columns: 1fr;
     align-items: center;
     align-content: center;
-    gap: 16px;
     min-height: 38px;
     padding: 3px 0;
-    font-size: 19px;
+    border: 0;
+    font-size: 20px;
+  }
+  .index-stops small {
+    display: none;
   }
   .index-stops button::before {
     content: none;
+  }
+  .index-stops button[aria-current] {
+    font-style: normal;
+  }
+  .index-stops button[aria-current] > span::after {
+    content: '';
+  }
+  .index-stops button:not([aria-current]):focus-visible > span::after {
+    inset: 50% auto auto -15px;
+    width: 12px;
+    transform: translateY(-50%) rotate(-55deg);
+  }
+}
+@media (max-width: 480px) and (forced-colors: active) {
+  .index-stops button[aria-current] > span {
+    text-decoration: underline solid CanvasText 2px;
+    text-underline-offset: 0.16em;
+  }
+  .index-stops button:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }
