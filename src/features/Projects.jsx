@@ -61,7 +61,9 @@ function Study({ study }) {
     const player = video.current;
     const playInViewer = !manuallyPaused.current;
     if (!player) setRequestedOriginal(true);
+    // Enter the modal at its boundary so the first Tab reaches the close control.
     viewer.current.showModal();
+    viewer.current.focus({ preventScroll: true });
     if (!player) return;
     if (!player.paused) {
       pausedOffscreen.current = true;
@@ -169,11 +171,11 @@ function Study({ study }) {
                 <span className="painted-ink">{study.title}</span>
               </h2>
               <button
-                className="ink-focus"
                 aria-label="Close fullscreen"
+                title="Close fullscreen"
                 onClick={() => viewer.current.close()}
               >
-                <span>Close</span> <BrushClose size={30} />
+                <BrushClose size={40} />
               </button>
             </header>
             {study.video ? (

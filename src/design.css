@@ -160,6 +160,9 @@
 .study-viewer::backdrop {
   background: var(--surface);
 }
+.study-viewer:focus {
+  outline: none;
+}
 .viewer-sheet {
   --caption-height: 52px;
   --caption-gap: clamp(10px, 1.6vh, 20px);
@@ -190,8 +193,19 @@
 }
 .viewer-caption button {
   flex: none;
-  font: 400 14px/1.4 var(--sans);
+  width: 48px;
+  height: 48px;
+  justify-content: center;
+  border-radius: 49% 52% 48% 51%;
   color: var(--graphite-muted);
+}
+.viewer-caption button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+.viewer-caption .close-strokes {
+  transform-origin: center;
+  transform: scale(1.22);
 }
 .viewer-sheet > :is(img, video) {
   display: block;
