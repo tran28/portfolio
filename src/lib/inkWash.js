@@ -39,16 +39,18 @@ function inkSplats(lifts) {
 function brushContact(strokes, width, height, footprint) {
   const segments = [];
   const lifts = [];
-  const acceleration = 8200;
+  const acceleration = 10000;
   const writingTempo = 0.35;
   // Sample across the nib to distinguish a loaded stroke from a fine return.
   function inkWidth(segment) {
     const nx = -segment.dy / segment.length;
     const ny = segment.dx / segment.length;
+    const cx = segment.x + segment.dx / 2;
+    const cy = segment.y + segment.dy / 2;
     let coverage = 0;
     for (let offset = -10; offset <= 10; offset += 2) {
-      const x = Math.floor(((segment.x + nx * offset) * width) / 720);
-      const y = Math.floor(((segment.y + ny * offset) * height) / 240);
+      const x = Math.floor(((cx + nx * offset) * width) / 720);
+      const y = Math.floor(((cy + ny * offset) * height) / 240);
       if (x >= 0 && x < width && y >= 0 && y < height) {
         coverage += 2 * footprint[y * width + x];
       }
@@ -84,6 +86,7 @@ function brushContact(strokes, width, height, footprint) {
         });
       }
     }
+    const widths = path.map(inkWidth);
     const speeds = [150];
     for (let k = 1; k < path.length; k++) {
       const a = path[k - 1],
@@ -91,8 +94,12 @@ function brushContact(strokes, width, height, footprint) {
       const alignment = (a.dx * b.dx + a.dy * b.dy) / (a.length * b.length);
       const turn = Math.sqrt(Math.max(0, (1 - alignment) / 2));
       const curvature = (4 * turn) / (a.length + b.length);
-      const pressure = Math.min(1, inkWidth(b) / 10);
-      const cruise = (b.dy > 0 ? 1080 : 1280) / (1 + 2 * pressure);
+      // Blend the widths on either side of the join so the hand eases into a
+      // shade and starts releasing pressure as the next part tapers.
+      const widthAtJoin = (widths[k - 1] + widths[k]) / 2;
+      const load = Math.min(1, Math.max(0, (widthAtJoin - 3) / 10));
+      const pressure = load * load * (3 - 2 * load);
+      const cruise = 1 / ((1 - pressure) / 1320 + pressure / 285);
       // Softened cube-root speed/curvature relation, finite on straight joins.
       speeds.push(cruise / Math.cbrt(1 + 160 * curvature));
     }
