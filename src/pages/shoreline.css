@@ -487,6 +487,14 @@
   position: relative;
   display: block;
   width: min(100%, 5.55em);
+  opacity: 0.77;
+  mix-blend-mode: multiply;
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  .ink-painting {
+    opacity: 1;
+    mix-blend-mode: normal;
+  }
 }
 .shore-end .ink-painting {
   width: min(100%, 4.95em);
@@ -670,9 +678,7 @@ html.shore-route::-webkit-scrollbar {
   justify-content: flex-end;
 }
 .next-stop span:first-child {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  text-wrap: balance;
 }
 @supports (animation-timeline: view()) {
   .shore-spread:not(.spread-top) > article {
@@ -748,7 +754,7 @@ html.shore-route::-webkit-scrollbar {
   max-width: 1230px;
 }
 .chapter-title {
-  font: 400 clamp(35px, 3.55vw, 56px)/1 var(--display);
+  font: 400 clamp(35px, 3.55vw, 56px)/1.18 var(--display);
   letter-spacing: -0.045em;
   margin: 0 0 clamp(23px, 4.5vh, 65px);
 }

@@ -35,6 +35,13 @@ body {
   -webkit-mask: url('./assets/monogram.svg') center / contain no-repeat;
 }
 .painted-ink {
+  display: inline-block;
+  vertical-align: top;
+  max-width: 100%;
+  box-sizing: content-box;
+  /* Leave ink outside the font's advance box, including italic overhangs. */
+  padding: 0.12em 0.17em 0.2em;
+  margin: -0.12em -0.17em -0.2em;
   color: var(--graphite);
   --ink-grain: url('./assets/ink-wash.svg');
   -webkit-mask: var(--ink-grain) 0 center / 3.3em 1.18em repeat;
@@ -135,7 +142,7 @@ summary:focus-visible {
 }
 .services h2,
 .contact h2 {
-  font: 400 clamp(44px, 5vw, 78px)/1 var(--display);
+  font: 400 clamp(44px, 5vw, 78px)/1.18 var(--display);
   letter-spacing: -0.04em;
 }
 .contact {

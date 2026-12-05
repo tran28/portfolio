@@ -1,28 +1,84 @@
 // Water and loose carbon move on a coarse paper grid. The high-resolution
 // impression provides the brush footprint and the paper gaps between bristles.
-export const inkStepSeconds = 1 / 48;
+export const inkStepSeconds = 1 / 60;
 
-// The flat nib makes contact across its width at once. Map each paper cell
-// to the first passing stroke, with the rest assigned to the nearest bristle.
-function brushContact(strokes, width, height) {
+// The hand brakes into corners and accelerates out along the next stroke.
+// Work in the coordinates of the proof, independent of the display size.
+function brushContact(strokes, width, height, footprint) {
   const segments = [];
+  const acceleration = 8200;
+  const writingTempo = 0.35;
+  // Sample across the nib to distinguish a loaded stroke from a fine return.
+  function inkWidth(segment) {
+    const nx = -segment.dy / segment.length;
+    const ny = segment.dx / segment.length;
+    let coverage = 0;
+    for (let offset = -10; offset <= 10; offset += 2) {
+      const x = Math.floor(((segment.x + nx * offset) * width) / 720);
+      const y = Math.floor(((segment.y + ny * offset) * height) / 240);
+      if (x >= 0 && x < width && y >= 0 && y < height) {
+        coverage += 2 * footprint[y * width + x];
+      }
+    }
+    return coverage;
+  }
   let clock = 0;
   for (const [radius, lift, coordinates] of strokes) {
     clock += lift;
-    const points = coordinates.split(' ').map(Number);
-    const speed = (740 + Math.random() * 85) * (radius < 8 ? 1.15 : 1);
-    for (let k = 2; k < points.length; k += 2) {
-      const x = points[k - 2],
-        y = points[k - 1],
-        dx = points[k] - x,
-        dy = points[k + 1] - y;
+    const xy = coordinates.split(' ').map(Number);
+    const path = [];
+    for (let k = 2; k < xy.length; k += 2) {
+      const dx = xy[k] - xy[k - 2],
+        dy = xy[k + 1] - xy[k - 1];
       const length = Math.hypot(dx, dy);
-      segments.push({ x, y, dx, dy, length, radius, start: clock, speed });
-      clock += length / speed;
+      if (!length) continue;
+      const count = Math.ceil(length / 9);
+      for (let j = 0; j < count; j++) {
+        path.push({
+          x: xy[k - 2] + (dx * j) / count,
+          y: xy[k - 1] + (dy * j) / count,
+          dx: dx / count,
+          dy: dy / count,
+          length: length / count,
+          radius,
+        });
+      }
+    }
+    const speeds = [150];
+    for (let k = 1; k < path.length; k++) {
+      const a = path[k - 1],
+        b = path[k];
+      const alignment = (a.dx * b.dx + a.dy * b.dy) / (a.length * b.length);
+      const turn = Math.sqrt(Math.max(0, (1 - alignment) / 2));
+      const curvature = (4 * turn) / (a.length + b.length);
+      const pressure = Math.min(1, inkWidth(b) / 10);
+      const cruise = (b.dy > 0 ? 1080 : 1280) / (1 + 2 * pressure);
+      // Softened cube-root speed/curvature relation, finite on straight joins.
+      speeds.push(cruise / Math.cbrt(1 + 160 * curvature));
+    }
+    speeds.push(125);
+    for (let k = 0; k < path.length; k++) {
+      speeds[k + 1] = Math.min(
+        speeds[k + 1],
+        Math.sqrt(speeds[k] ** 2 + 2 * acceleration * path[k].length)
+      );
+    }
+    for (let k = path.length - 1; k >= 0; k--) {
+      speeds[k] = Math.min(
+        speeds[k],
+        Math.sqrt(speeds[k + 1] ** 2 + 2 * acceleration * path[k].length)
+      );
+    }
+    for (let k = 0; k < path.length; k++) {
+      const segment = path[k];
+      const speed = (speeds[k] + speeds[k + 1]) / (2 * writingTempo);
+      segments.push({ ...segment, speed, start: clock });
+      clock += segment.length / speed;
     }
   }
   const arrival = new Float32Array(width * height);
   for (let i = 0; i < arrival.length; i++) {
+    if (!footprint[i]) continue;
     const px = (((i % width) + 0.5) * 720) / width,
       py = ((Math.floor(i / width) + 0.5) * 240) / height;
     let first = Infinity,
@@ -67,7 +123,7 @@ export function createInkWash(impression, strokes) {
     footprint[i] = data[i * 4 + 3] / 255;
     grain[i] = Math.random();
   }
-  const { arrival, duration } = brushContact(strokes, width, height);
+  const { arrival, duration } = brushContact(strokes, width, height, footprint);
   let time = 0;
   function exchange(a, b, permeability) {
     const wa = water[a],
@@ -84,10 +140,10 @@ export function createInkWash(impression, strokes) {
     pigmentFlux[a] -= mass;
     pigmentFlux[b] += mass;
   }
-  function step() {
-    time += inkStepSeconds;
+  function step(elapsed) {
+    time = elapsed;
     for (let i = 0; i < n; i++) {
-      if (written[i] || time < arrival[i]) continue;
+      if (!footprint[i] || written[i] || time < arrival[i]) continue;
       written[i] = 1;
       const charge = footprint[i];
       water[i] += charge * (1.65 + grain[i] * 0.6);
@@ -124,7 +180,7 @@ export function createInkWash(impression, strokes) {
     step,
     writeMasks,
     get dry() {
-      return time >= duration + 1.4;
+      return time >= duration + 0.55;
     },
   };
 }

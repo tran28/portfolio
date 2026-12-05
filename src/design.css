@@ -81,7 +81,7 @@
   padding: 0 4px;
 }
 .study-title h2 {
-  font: 400 clamp(33px, 3.3vw, 53px)/1.03 var(--display);
+  font: 400 clamp(33px, 3.3vw, 53px)/1.17 var(--display);
   letter-spacing: -0.042em;
   margin: 12px 0 22px;
   text-wrap: balance;

@@ -53,6 +53,10 @@ export function PooledInk({ painting, paused }) {
       glaze.width = mask.width;
       glaze.height = mask.height;
       const glazeContext = glaze.getContext('2d');
+      if (!glazeContext) {
+        finish();
+        return;
+      }
       const wetTone = glazeContext.createImageData(mask.width, mask.height);
       const film = paper.createImageData(mask.width, mask.height);
       const w = Math.min(
@@ -66,8 +70,10 @@ export function PooledInk({ painting, paused }) {
       function draw(now) {
         const elapsed = (now - startTime) / 1000;
         if (simulated <= elapsed) {
+          // Keep the nib on wall time and limit diffusion work on slower devices.
+          simulated = Math.max(simulated, elapsed - 2 * inkStepSeconds);
           while (simulated <= elapsed && !wash.dry) {
-            wash.step();
+            wash.step(simulated);
             simulated += inkStepSeconds;
           }
           if (wash.dry) {
