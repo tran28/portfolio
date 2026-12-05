@@ -157,26 +157,40 @@ function Study({ study }) {
           aria-label={study.title + ' fullscreen view'}
           onClose={closeViewer}
         >
-          {study.video ? (
-            <video
-              ref={enlargedVideo}
-              muted
-              loop
-              playsInline
-              controls
-              preload="none"
-              poster={study.image}
-              src={study.video}
-              aria-label={study.title + ' motion study'}
-            />
-          ) : requestedOriginal ? (
-            <img src={study.image} alt={study.alt} width={study.width} height={study.height} />
-          ) : null}
-          <div className="viewer-caption">
-            <span>{study.title}</span>
-            <button className="ink-focus" onClick={() => viewer.current.close()}>
-              <span>Close fullscreen</span> <BrushClose size={28} />
-            </button>
+          <div
+            className="viewer-sheet"
+            style={{
+              '--media-aspect': study.width / study.height,
+              '--source-width': study.width + 'px',
+            }}
+          >
+            <header className="viewer-caption">
+              <h2>
+                <span className="painted-ink">{study.title}</span>
+              </h2>
+              <button
+                className="ink-focus"
+                aria-label="Close fullscreen"
+                onClick={() => viewer.current.close()}
+              >
+                <span>Close</span> <BrushClose size={30} />
+              </button>
+            </header>
+            {study.video ? (
+              <video
+                ref={enlargedVideo}
+                muted
+                loop
+                playsInline
+                controls
+                preload="none"
+                poster={study.image}
+                src={study.video}
+                aria-label={study.title + ' motion study'}
+              />
+            ) : requestedOriginal ? (
+              <img src={study.image} alt={study.alt} width={study.width} height={study.height} />
+            ) : null}
           </div>
         </dialog>
       </figure>
