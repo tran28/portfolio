@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { BreachingPod } from './BreachingPod';
 import { panoramaSpan } from '../lib/shoreGeometry';
+import { createPineWind } from '../lib/pineWind';
 
 // The print supplies the shoreline geometry and pigment. Each cell lays down one
 // fleck of ink. Wind bends the pines and passing waves displace the water.
@@ -14,6 +15,7 @@ precision highp float;
 varying vec2 v_uv;
 uniform sampler2D u_print;
 uniform vec2 u_size, u_touch;
+uniform vec4 u_trunk, u_windward, u_leeward;
 uniform float u_time,u_pos,u_wake,u_age,u_span;
 float noise(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 // The moon travels more slowly than the near bank. Sample its original pigment
@@ -38,12 +40,24 @@ void main(){
   float heightAboveRoots=max(roots-scene.y,0.);
   float crownTop=mix(.42,.39-.22*smoothstep(.80,.88,scene.x),rightPines);
   float canopy=(leftPines+rightPines)*smoothstep(crownTop-.025,crownTop,scene.y);
-  // A gust crosses the stand. The tips follow a little later and travel farther.
-  float phase=u_time*.64-scene.x*15.-heightAboveRoots*2.4;
-  float wind=sin(phase)*(.067+.018*sin(u_time*.23))+.014*sin(phase*1.8+scene.x*8.);
-  float sway=canopy*heightAboveRoots*u_size.y*smoothstep(0.,.13,heightAboveRoots)*wind;
-  pixel.x+=sin(u_time*.21)*1.75+sway;
-  pixel.y+=sin(u_time*.18)*.7;
+  vec2 sway=vec2(0.);
+  if(canopy>0. && heightAboveRoots>0.) {
+    // Follow the lean of each painted trunk when assigning overlapping boughs.
+    float axis=scene.x+heightAboveRoots*mix(-.085,.16,rightPines);
+    float leftTree=smoothstep(.052,.067,axis);
+    float rightTree=smoothstep(.862,.88,axis);
+    vec4 tree=vec4((1.-rightPines)*vec2(1.-leftTree,leftTree),
+                   rightPines*vec2(1.-rightTree,rightTree));
+    float reach=axis-dot(tree,vec4(.031,.081,.841,.933));
+    float side=smoothstep(-.018,.018,reach);
+    float branch=dot(tree,mix(u_windward,u_leeward,side));
+    float tips=smoothstep(.001,.032,abs(reach))*smoothstep(.04,.13,heightAboveRoots);
+    float bend=mix(dot(tree,u_trunk),branch,tips);
+    sway.x=heightAboveRoots*u_size.y*smoothstep(0.,.18,heightAboveRoots)*bend;
+    sway.y=reach*u_size.x*span*tips*(branch-dot(tree,u_trunk));
+    sway*=canopy;
+  }
+  pixel+=vec2(sin(u_time*.21)*1.75,sin(u_time*.18)*.7)+sway;
   // The near right bank juts into the water, with its toe at y=.92.
   float waterline=.80+.055*(1.-smoothstep(.13,.19,scene.x))
     +.13*smoothstep(.614,.686,scene.x);
@@ -73,7 +87,7 @@ void main(){
   // Print graphite onto limestone paper. Dark banks collect ink, while the
   // open sky shows mostly the tooth of the paper. Clay marks pick out the rock.
   vec3 paper=vec3(.9373,.9216,.8863);
-  float tooth=noise(floor(pixel-vec2(sway,0.)))-.5;
+  float tooth=noise(floor(pixel-sway))-.5;
   float land=smoothstep(.61,.80,scene.y);
   float shadow=1.-smoothstep(.065,.25+land*.13,l);
   float wash=1.-smoothstep(.065,.25+land*.13,tone);
@@ -142,11 +156,11 @@ export function ShoreScene({ position, paused }) {
     gl.enableVertexAttribArray(corner);
     gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
     const uniforms = Object.fromEntries(
-      ['size', 'pos', 'time', 'wake', 'age', 'touch', 'span'].map((key) => [
-        key,
-        gl.getUniformLocation(program, 'u_' + key),
-      ])
+      ['size', 'pos', 'time', 'wake', 'age', 'touch', 'span', 'trunk', 'windward', 'leeward'].map(
+        (key) => [key, gl.getUniformLocation(program, 'u_' + key)]
+      )
     );
+    const pines = createPineWind();
     const texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
     for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
@@ -185,6 +199,10 @@ export function ShoreScene({ position, paused }) {
       gl.uniform2f(uniforms.touch, px, py);
       gl.uniform1f(uniforms.pos, p);
       gl.uniform1f(uniforms.time, fixed ? 0 : now / 1000);
+      if (!fixed) pines.step((now - previous) / 1000);
+      gl.uniform4fv(uniforms.trunk, pines.trunk);
+      gl.uniform4fv(uniforms.windward, pines.windward);
+      gl.uniform4fv(uniforms.leeward, pines.leeward);
       gl.uniform1f(uniforms.wake, wake);
       gl.uniform1f(uniforms.age, fixed ? 100 : (now - touched) / 1000);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
