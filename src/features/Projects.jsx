@@ -208,13 +208,6 @@ export function Projects() {
           <ShoreImpression />
         </div>
       </header>
-      <nav className="study-contents" aria-label="Jump to a design study">
-        {design.studies.map((s) => (
-          <a href={'#' + s.slug} key={s.slug} className="ink-focus">
-            <span>{s.title}</span>
-          </a>
-        ))}
-      </nav>
       {design.studies.map((study) => (
         <Study key={study.slug} study={study} />
       ))}
