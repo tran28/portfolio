@@ -5,6 +5,7 @@ export function ScrollToTop() {
   const { pathname, hash } = useLocation();
   useLayoutEffect(() => {
     const archive = pathname.replace(/\/$/, '') === '/design';
+    window.history.scrollRestoration = archive ? 'auto' : 'manual';
     document.documentElement.toggleAttribute('data-archive', archive);
     document
       .querySelector('meta[name="theme-color"]')

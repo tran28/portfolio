@@ -2,6 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>
+      // The shoreline chooses its first chapter from the URL, even on reload.
+      if (location.pathname === '/' && 'scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <style>
       :root { --surface: #efebe2; background-color: var(--surface); }

@@ -97,9 +97,9 @@ export function HomePage() {
   }, []);
 
   useLayoutEffect(() => {
-    const previousRestoration = window.history.scrollRestoration;
-    window.history.scrollRestoration = 'manual';
     document.documentElement.classList.add('shore-route');
+    const startup = new AbortController();
+    let settleFrame = 0;
     const sections = [...track.current.children];
     let offsets = [],
       frame = 0,
@@ -128,7 +128,7 @@ export function HomePage() {
       clearTimeout(timer);
       timer = setTimeout(() => {
         // A visit to the bare homepage should remain an Arrival link after scrolling.
-        if (window.location.hash && fromUrl() !== current.current)
+        if (startup.signal.aborted && window.location.hash && fromUrl() !== current.current)
           window.history.replaceState(window.history.state, '', address(current.current));
       }, 180);
     }
@@ -137,10 +137,30 @@ export function HomePage() {
       goTo(fromUrl(), true);
       paint();
     };
-    const initial = fromUrl();
     measure();
-    goTo(initial, true);
-    paint();
+    restore();
+    // Let the browser finish its initial history/fragment positioning before enabling snap.
+    // A visitor who starts navigating during load always owns the scroll position.
+    function enableSnap() {
+      cancelAnimationFrame(settleFrame);
+      startup.abort();
+      document.documentElement.classList.add('shore-snap');
+    }
+    function settle() {
+      settleFrame = requestAnimationFrame(() => {
+        restore();
+        enableSnap();
+      });
+    }
+    for (const type of ['pointerdown', 'wheel', 'keydown', 'click', 'popstate']) {
+      window.addEventListener(type, enableSnap, {
+        capture: true,
+        passive: true,
+        signal: startup.signal,
+      });
+    }
+    if (document.readyState === 'complete') settle();
+    else window.addEventListener('pageshow', settle, { once: true, signal: startup.signal });
     const observer = new ResizeObserver(measure);
     sections.forEach((s) => observer.observe(s));
     window.addEventListener('scroll', scroll, { passive: true });
@@ -186,8 +206,9 @@ export function HomePage() {
     window.addEventListener('keydown', key);
     window.addEventListener('wheel', sideWheel, { passive: false });
     return () => {
-      window.history.scrollRestoration = previousRestoration;
-      document.documentElement.classList.remove('shore-route');
+      startup.abort();
+      cancelAnimationFrame(settleFrame);
+      document.documentElement.classList.remove('shore-route', 'shore-snap');
       observer.disconnect();
       window.removeEventListener('scroll', scroll);
       window.removeEventListener('popstate', restore);
