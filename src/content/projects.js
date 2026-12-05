@@ -13,7 +13,7 @@ export const projects = [
     technologies: ['Figma', 'React', 'Amplify', 'API Gateway', 'Lambda', 'DynamoDB', 'SNS', 'OpenAI', 'Python', 'Tailwind'],
   },
   {
-    image: 'https://matthew-tran-portfolio.s3.us-east-2.amazonaws.com/image_nicehairsalon.png',
+    image: '/design/salon-1440.webp',
     title: 'Nice Hair Salon',
     status: 'Freelance',
     href: 'https://nicehairsalon.ca/',
