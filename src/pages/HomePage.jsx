@@ -97,6 +97,8 @@ export function HomePage() {
   }, []);
 
   useLayoutEffect(() => {
+    const previousRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
     document.documentElement.classList.add('shore-route');
     const sections = [...track.current.children];
     let offsets = [],
@@ -125,7 +127,8 @@ export function HomePage() {
       if (!frame) frame = requestAnimationFrame(paint);
       clearTimeout(timer);
       timer = setTimeout(() => {
-        if (fromUrl() !== current.current)
+        // A visit to the bare homepage should remain an Arrival link after scrolling.
+        if (window.location.hash && fromUrl() !== current.current)
           window.history.replaceState(window.history.state, '', address(current.current));
       }, 180);
     }
@@ -183,6 +186,7 @@ export function HomePage() {
     window.addEventListener('keydown', key);
     window.addEventListener('wheel', sideWheel, { passive: false });
     return () => {
+      window.history.scrollRestoration = previousRestoration;
       document.documentElement.classList.remove('shore-route');
       observer.disconnect();
       window.removeEventListener('scroll', scroll);
