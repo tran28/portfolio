@@ -21,6 +21,7 @@ function inkSplats(lifts) {
       const radius = j === 0 ? 1.45 + Math.random() ** 2 * 1.9 : 0.55 + Math.random() * 0.8;
       drops.push({
         at: at + 0.012 * j,
+        distance,
         x: x + distance * Math.cos(direction),
         y: y + distance * Math.sin(direction),
         angle: (direction * 180) / Math.PI,
