@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { design } from '../content/design';
 import { Arrow } from '../components/ui/Arrow';
+import { PooledInk } from '../components/PooledInk';
+import { archivePainting } from '../content/inkPaintings';
 import { BrushClose } from '../components/BrushClose';
 import { ShoreImpression } from '../components/ShoreImpression';
 
@@ -85,7 +87,9 @@ function Study({ study }) {
           <span aria-hidden="true"> / </span>
           {study.role}
         </p>
-        <h2 id={'title-' + study.slug}>{study.title}</h2>
+        <h2 id={'title-' + study.slug}>
+          <span className="painted-ink">{study.title}</span>
+        </h2>
       </header>
       <figure className="study-print" style={{ '--native-limit': study.width / density + 'px' }}>
         {study.video ? (
@@ -193,9 +197,7 @@ export function Projects() {
           Portfolio
         </Link>
         <h1>
-          <span className="painted-ink">
-            Design <em>archive</em>
-          </span>
+          <PooledInk painting={archivePainting} />
         </h1>
         <div className="folio-impression">
           <ShoreImpression />

@@ -9,7 +9,9 @@ export function DesignPage() {
       <section className="section wrap services">
         <header>
           <h2>
-            Design <em>practice</em>
+            <span className="painted-ink">
+              Design <em>practice</em>
+            </span>
           </h2>
           <p>
             {design.statement} {design.availability}
@@ -18,7 +20,9 @@ export function DesignPage() {
         <div>
           {design.services.map((service) => (
             <article key={service.title}>
-              <h3>{service.title}</h3>
+              <h3>
+                <span className="painted-ink">{service.title}</span>
+              </h3>
               <p>{service.body}</p>
             </article>
           ))}

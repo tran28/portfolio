@@ -8,7 +8,7 @@ import { about } from '../content/about';
 import { experiences } from '../content/experiences';
 import { projects } from '../content/projects';
 import { accolades } from '../content/accolades';
-import { design } from '../content/design';
+import { EmailLine } from '../components/EmailLine';
 
 export const chapters = [
   { id: 'top', label: 'Arrival' },
@@ -239,9 +239,7 @@ export function ChapterContent({ chapter, onEntryChange, paused }) {
         <h2 className="landmark-name">
           <PooledInk paused={paused} painting={contactPainting} />
         </h2>
-        <a className="email-ink" href={'mailto:' + design.email}>
-          {design.email}
-        </a>
+        <EmailLine />
         <div className="shore-links">
           <External href="https://github.com/tran28">GitHub</External>
           <External href="https://www.linkedin.com/in/matthewtran-eng/">LinkedIn</External>
