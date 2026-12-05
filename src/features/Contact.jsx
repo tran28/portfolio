@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Arrow } from '../components/ui/Arrow';
 import { IconCopy } from '@tabler/icons-react';
 import { design } from '../content/design';
 
@@ -37,7 +38,9 @@ export function Contact() {
             <a href="https://www.linkedin.com/in/matthewtran-eng/" target="_blank" rel="noreferrer">
               LinkedIn
             </a>
-            <Link to="/">Back to portfolio ↑</Link>
+            <Link to="/">
+              Back to portfolio <Arrow dir="n" size={14} />
+            </Link>
           </div>
         </div>
       </div>

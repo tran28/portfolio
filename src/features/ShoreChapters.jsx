@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Arrow } from '../components/ui/Arrow';
 import { PooledInk } from '../components/PooledInk';
 import { namePainting, contactPainting } from '../content/inkPaintings';
 import { intro } from '../content/intro';
@@ -221,7 +222,8 @@ export function ChapterContent({ chapter, onEntryChange, paused }) {
             <li key={a.title}>
               <h3>
                 <External href={a.href}>
-                  {a.title}&nbsp;<span aria-hidden="true">↗</span>
+                  {a.title}&nbsp;
+                  <Arrow size="0.7em" className="award-arrow" />
                 </External>
               </h3>
               <p>{a.description}</p>

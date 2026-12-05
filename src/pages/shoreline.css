@@ -167,12 +167,8 @@
   height: 9px;
   opacity: 1;
 }
-.next-stop span:last-child {
-  font: 24px/1 var(--sans);
+.next-stop svg {
   transition: transform 0.28s;
-}
-.next-stop:hover span:last-child {
-  transform: translateX(4px);
 }
 .shore-index {
   position: fixed;
@@ -1023,7 +1019,7 @@ html.shore-route::-webkit-scrollbar {
 .crossing .shore-spread:focus {
   outline: none;
 }
-.next-stop:hover span:last-child {
+.next-stop:hover svg {
   transform: translateY(2px);
 }
 .shore-nav .next-stop,
@@ -1039,10 +1035,8 @@ html.shore-route::-webkit-scrollbar {
   text-decoration-thickness: 1px;
   text-underline-offset: 5px;
 }
-.honors-list h3 a span {
-  font: 400 0.57em var(--sans);
-  vertical-align: 0.16em;
-  white-space: nowrap;
+.honors-list .award-arrow {
+  vertical-align: baseline;
   color: var(--shore-accent);
 }
 .shore-mast svg[viewBox='0 0 20 20'] {

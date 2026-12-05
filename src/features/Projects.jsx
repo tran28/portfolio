@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { design } from '../content/design';
+import { Arrow } from '../components/ui/Arrow';
 import { BrushClose } from '../components/BrushClose';
 import { ShoreImpression } from '../components/ShoreImpression';
 
@@ -176,7 +177,8 @@ function Study({ study }) {
           {study.client} · {study.tags.join(' · ')}
         </p>
         <a href={study.href} target="_blank" rel="noreferrer">
-          {destinations[study.slug]} ↗
+          {destinations[study.slug]}&nbsp;
+          <Arrow size="1em" />
         </a>
       </div>
     </article>

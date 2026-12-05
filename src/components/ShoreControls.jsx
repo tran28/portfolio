@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Arrow } from './ui/Arrow';
 import { BrushClose } from './BrushClose';
 import { ShoreImpression } from './ShoreImpression';
 
@@ -120,7 +121,7 @@ export function ShoreNav({ items, index, select, nextLabel, onNext, kind = 'Chap
       </button>
       <button className="next-stop" onClick={onNext}>
         <span>{nextLabel}</span>
-        <span aria-hidden="true">{index === items.length - 1 ? '↑' : '↓'}</span>
+        <Arrow dir={index === items.length - 1 ? 'n' : 's'} size={21} />
       </button>
       <dialog
         ref={dialog}
