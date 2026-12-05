@@ -486,7 +486,7 @@
 .ink-painting {
   position: relative;
   display: block;
-  width: min(100%, 5.55em);
+  width: min(100%, max(470px, 5.55em));
   opacity: 0.77;
   mix-blend-mode: multiply;
 }
@@ -497,7 +497,15 @@
   }
 }
 .shore-end .ink-painting {
-  width: min(100%, 4.95em);
+  width: min(100%, max(420px, 4.95em));
+}
+@media (max-width: 719px) {
+  .shore-identity .ink-painting {
+    width: min(100%, 82vw, 470px);
+  }
+  .shore-end .ink-painting {
+    width: min(100%, 76vw, 420px);
+  }
 }
 .ink-painting img,
 .ink-painting canvas {

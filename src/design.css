@@ -30,7 +30,7 @@
   width: 36px;
 }
 .folio-mast h1 {
-  width: clamp(184px, 26vw, 350px);
+  width: clamp(400px, 35vw, 476px);
 }
 .folio-mast .ink-painting {
   width: 100%;
@@ -203,6 +203,9 @@
   }
   .folio-mast {
     column-gap: 12px;
+  }
+  .folio-mast h1 {
+    width: min(70vw, 400px);
   }
   .folio-impression {
     height: 40px;

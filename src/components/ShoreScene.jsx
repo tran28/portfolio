@@ -39,8 +39,11 @@ void main(){
   float waterline=.80+.055*(1.-smoothstep(.13,.19,scene.x))
     +.13*smoothstep(.614,.686,scene.x);
   float wet=smoothstep(waterline,waterline+.015,scene.y);
-  float d=length((v_uv-u_touch)*u_size*vec2(.64,1.8));
-  float wave=sin(d*.14-u_age*8.)*exp(-abs(d-u_age*95.)/29.)*exp(-u_age*1.6);
+  float wave=0.;
+  if(wet>0. && u_age<4.) {
+    float d=length((v_uv-u_touch)*u_size*vec2(.64,1.8));
+    wave=sin(d*.14-u_age*8.)*exp(-abs(d-u_age*95.)/29.)*exp(-u_age*1.6);
+  }
   pixel.x += wet*(sin(pixel.y*.37+u_time*1.35)*1.55+sin(pixel.y*.12-u_time)*.8+u_wake*sin(pixel.y*.155-u_time*3.)*8.+wave*10.);
   vec2 printSize=vec2(u_size.x*span,u_size.y);
   vec2 uv=pixel/printSize;
@@ -176,7 +179,7 @@ export function ShoreScene({ position, paused }) {
       gl.uniform1f(uniforms.wake, wake);
       gl.uniform1f(uniforms.age, fixed ? 100 : (now - touched) / 1000);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      canvas.style.opacity = '1';
+      if (!canvas.style.opacity) canvas.style.opacity = '1';
       previous = now;
       lastPosition = p;
       previousPause = fixed;
@@ -196,10 +199,11 @@ export function ShoreScene({ position, paused }) {
       dirty = true;
     }
     function touch(e) {
+      const now = performance.now();
+      if (still.current || now - touched < 360) return;
       const rect = parent.getBoundingClientRect();
       const y = (e.clientY - rect.top) / rect.height;
-      const now = performance.now();
-      if (y < 0.77 || now - touched < 360) return;
+      if (y < 0.77) return;
       px = (e.clientX - rect.left) / rect.width;
       py = y;
       touched = now;

@@ -46,6 +46,7 @@ export const design = {
       summary:
         'A storefront site for a local salon. Warm type, a simple booking path, and photography that does most of the talking. Designed directly in the browser and built in Next.js.',
       image: '/design/salon.png',
+      previews: '/design/salon-720.webp 720w, /design/salon-1440.webp 1440w',
       alt: 'Nice Hair Salon homepage with salon photography and an appointment booking link.',
       href: 'https://nicehairsalon.ca/',
       tags: ['Next.js', 'Tailwind'],
@@ -61,6 +62,7 @@ export const design = {
       summary:
         'SMS alerts when a product you are watching drops in price. The design covered the dashboard, the onboarding flow, and a small component set, worked out before any code.',
       image: '/design/notif.png',
+      previews: '/design/notif-720.webp 720w, /design/notif-1440.webp 1440w',
       alt: 'A product tracking form beside a phone preview of a price drop text message.',
       href: 'https://www.figma.com/file/ynjeCPct7udkLBg1YJBxmu/NotifProject?type=design&node-id=0-1&mode=design',
       tags: ['Product design', 'React', 'Tailwind'],

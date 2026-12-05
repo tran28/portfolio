@@ -25,7 +25,7 @@ function drawSplats(ctx, drops, elapsed, shape) {
   ctx.restore();
 }
 
-export function PooledInk({ painting, paused }) {
+export function PooledInk({ painting, paused, loading = 'eager' }) {
   const root = useRef(null);
   const played = useRef(false);
   useLayoutEffect(() => {
@@ -41,8 +41,8 @@ export function PooledInk({ painting, paused }) {
     let frame = 0,
       started = false,
       disposed = false,
-      decoded = false,
       inView = false;
+    let dryResize;
     const observer = new IntersectionObserver(
       ([entry]) => {
         inView = entry.intersectionRatio >= 0.78;
@@ -56,11 +56,22 @@ export function PooledInk({ painting, paused }) {
       delete holder.dataset.painting;
       cancelAnimationFrame(frame);
       observer.disconnect();
+      dryResize?.disconnect();
     }
-    function start() {
-      if (!inView || !decoded || disposed || played.current || started || document.hidden) return;
+    async function start() {
+      if (!inView || disposed || played.current || started || document.hidden) return;
       started = true;
-      const box = holder.getBoundingClientRect();
+      try {
+        await print.decode();
+      } catch {
+        if (!disposed) finish();
+        return;
+      }
+      if (disposed || played.current) return;
+      if (!inView || document.hidden) {
+        started = false;
+        return;
+      }
       const mask = document.createElement('canvas');
       mask.width = 264;
       mask.height = Math.round((mask.width * print.naturalHeight) / print.naturalWidth);
@@ -80,11 +91,18 @@ export function PooledInk({ painting, paused }) {
       );
       const wetTone = glazeContext.createImageData(mask.width, mask.height);
       const film = paper.createImageData(mask.width, mask.height);
-      canvas.width = Math.min(
-        print.naturalWidth,
-        Math.ceil(box.width * Math.min(2, window.devicePixelRatio || 1))
-      );
-      canvas.height = Math.round((canvas.width * print.naturalHeight) / print.naturalWidth);
+      function sizePaper(width) {
+        const pixels = Math.min(
+          print.naturalWidth,
+          Math.ceil(width * Math.min(2, window.devicePixelRatio || 1))
+        );
+        const height = Math.round((pixels * print.naturalHeight) / print.naturalWidth);
+        if (!pixels || (canvas.width === pixels && canvas.height === height)) return false;
+        canvas.width = pixels;
+        canvas.height = height;
+        return true;
+      }
+      sizePaper(holder.getBoundingClientRect().width);
       const drop = new Path2D(dropShape);
       let previous = null,
         elapsed = 0,
@@ -117,6 +135,14 @@ export function PooledInk({ painting, paused }) {
             played.current = true;
             holder.dataset.painting = 'dry';
             observer.disconnect();
+            // Reprint the settled marks at the new resolution after a resize or rotation.
+            const drops = wash.splats;
+            dryResize = new ResizeObserver(([entry]) => {
+              if (!sizePaper(entry.contentRect.width)) return;
+              ctx.drawImage(print, 0, 0, canvas.width, canvas.height);
+              drawSplats(ctx, drops, Infinity, drop);
+            });
+            dryResize.observe(holder);
             return;
           }
         }
@@ -131,15 +157,6 @@ export function PooledInk({ painting, paused }) {
     };
     holder.dataset.painting = 'waiting';
     observer.observe(holder);
-    print.decode().then(
-      () => {
-        decoded = true;
-        start();
-      },
-      () => {
-        if (!disposed) finish();
-      }
-    );
     still.addEventListener('change', finish);
     document.addEventListener('visibilitychange', visibility);
     return () => {
@@ -147,13 +164,20 @@ export function PooledInk({ painting, paused }) {
       cancelAnimationFrame(frame);
       delete holder.dataset.painting;
       observer.disconnect();
+      dryResize?.disconnect();
       still.removeEventListener('change', finish);
       document.removeEventListener('visibilitychange', visibility);
     };
   }, [painting, paused]);
   return (
     <span className="ink-painting" ref={root}>
-      <img src={'/shore/' + painting.id + '.webp'} alt={painting.label} width="1620" height="540" />
+      <img
+        src={'/shore/' + painting.id + '.webp'}
+        alt={painting.label}
+        loading={loading}
+        width="1620"
+        height="540"
+      />
       <canvas aria-hidden="true" />
     </span>
   );

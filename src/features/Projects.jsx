@@ -21,6 +21,7 @@ function Study({ study }) {
     pausedOffscreen = useRef(false),
     visible = useRef(false);
   const [density, setDensity] = useState(() => window.devicePixelRatio || 1);
+  const [requestedOriginal, setRequestedOriginal] = useState(false);
   useEffect(() => {
     const resize = () => setDensity(window.devicePixelRatio || 1);
     window.addEventListener('resize', resize);
@@ -59,6 +60,7 @@ function Study({ study }) {
   function enlarge() {
     const player = video.current;
     const playInViewer = !manuallyPaused.current;
+    if (!player) setRequestedOriginal(true);
     viewer.current.showModal();
     if (!player) return;
     if (!player.paused) {
@@ -119,8 +121,11 @@ function Study({ study }) {
         ) : (
           <img
             src={study.image}
+            srcSet={study.previews}
+            sizes="auto, (max-width: 719px) 89vw, min(60vw, 630px)"
             alt={study.alt}
             loading="lazy"
+            decoding="async"
             width={study.width}
             height={study.height}
           />
@@ -164,9 +169,9 @@ function Study({ study }) {
               src={study.video}
               aria-label={study.title + ' motion study'}
             />
-          ) : (
-            <img src={study.image} alt={study.alt} loading="lazy" />
-          )}
+          ) : requestedOriginal ? (
+            <img src={study.image} alt={study.alt} width={study.width} height={study.height} />
+          ) : null}
           <div className="viewer-caption">
             <span>{study.title}</span>
             <button className="ink-focus" onClick={() => viewer.current.close()}>

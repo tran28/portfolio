@@ -237,7 +237,7 @@ export function ChapterContent({ chapter, onEntryChange, paused }) {
     return (
       <article className="shore-reading shore-end">
         <h2 className="landmark-name">
-          <PooledInk paused={paused} painting={contactPainting} />
+          <PooledInk paused={paused} painting={contactPainting} loading="lazy" />
         </h2>
         <EmailLine />
         <div className="shore-links">

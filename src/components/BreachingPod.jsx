@@ -164,7 +164,7 @@ export function BreachingPod({ position, paused }) {
     const canvas = ref.current,
       ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const frames = [-6, -3, 0, 3, 6].map(impression);
+    const frames = new Array(5);
     let w = 1,
       h = 1,
       sceneHeight = 1,
@@ -261,8 +261,8 @@ export function BreachingPod({ position, paused }) {
       const x = origin + direction * run * t,
         y = water + length * 0.25 - 4 * arc * t * (1 - t);
       const angle = Math.atan2(4 * arc * (2 * t - 1), run) * 0.89;
-      const stamp =
-        frames[Math.round((0.5 + 0.5 * Math.sin(t * 6.3 - 0.78)) * (frames.length - 1))];
+      const pose = Math.round((0.5 + 0.5 * Math.sin(t * 6.3 - 0.78)) * (frames.length - 1));
+      const stamp = (frames[pose] ??= impression((pose - 2) * 3));
       const draw = (alpha) => {
         ctx.save();
         ctx.beginPath();
