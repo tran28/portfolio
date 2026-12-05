@@ -2,10 +2,42 @@
 // impression provides the brush footprint and the paper gaps between bristles.
 export const inkStepSeconds = 1 / 60;
 
+// Let a few lifts throw ink along the outgoing stroke. Plan the marks once
+// so their edges and positions stay fixed as the rest of the title is drawn.
+function inkSplats(lifts) {
+  const drops = [];
+  const groups = Math.min(lifts.length, 2 + Math.floor(Math.random() * 2));
+  for (let i = 0; i < groups; i++) {
+    const from = Math.floor((i * lifts.length) / groups);
+    const to = Math.floor(((i + 1) * lifts.length) / groups);
+    const index = from + Math.floor(Math.random() * (to - from));
+    const { x, y, angle, at } = lifts[index];
+    const flick = angle + (Math.random() < 0.5 ? -1 : 1) * (0.55 + Math.random() * 0.8);
+    const reach = 6 + Math.random() * 6;
+    const count = 1 + Math.floor(Math.random() * 2.6);
+    for (let j = 0; j < count; j++) {
+      const distance = reach + j * (3 + Math.random() * 4);
+      const direction = flick + (Math.random() - 0.5) * 0.7;
+      const radius = j === 0 ? 1.45 + Math.random() ** 2 * 1.9 : 0.55 + Math.random() * 0.8;
+      drops.push({
+        at: at + 0.012 * j,
+        x: x + distance * Math.cos(direction),
+        y: y + distance * Math.sin(direction),
+        angle: (direction * 180) / Math.PI,
+        width: radius * (1 + Math.random() * 0.55),
+        height: radius * (0.74 + Math.random() * 0.3),
+        opacity: 0.35 + Math.random() * 0.28,
+      });
+    }
+  }
+  return drops.sort((a, b) => a.at - b.at);
+}
+
 // The hand brakes into corners and accelerates out along the next stroke.
 // Work in the coordinates of the proof, independent of the display size.
 function brushContact(strokes, width, height, footprint) {
   const segments = [];
+  const lifts = [];
   const acceleration = 8200;
   const writingTempo = 0.35;
   // Sample across the nib to distinguish a loaded stroke from a fine return.
@@ -24,6 +56,13 @@ function brushContact(strokes, width, height, footprint) {
   }
   let clock = 0;
   for (const [radius, lift, coordinates] of strokes) {
+    const last = segments[segments.length - 1];
+    if (lift > 0 && last) {
+      const x = last.x + last.dx;
+      if (x > 30 && x < 690) {
+        lifts.push({ x, y: last.y + last.dy, angle: Math.atan2(last.dy, last.dx), at: clock });
+      }
+    }
     clock += lift;
     const xy = coordinates.split(' ').map(Number);
     const path = [];
@@ -104,7 +143,7 @@ function brushContact(strokes, width, height, footprint) {
     }
     arrival[i] = Math.max(0, Number.isFinite(first) ? first : nearestTime);
   }
-  return { arrival, duration: clock };
+  return { arrival, duration: clock, splats: inkSplats(lifts) };
 }
 
 export function createInkWash(impression, strokes) {
@@ -123,7 +162,7 @@ export function createInkWash(impression, strokes) {
     footprint[i] = data[i * 4 + 3] / 255;
     grain[i] = Math.random();
   }
-  const { arrival, duration } = brushContact(strokes, width, height, footprint);
+  const { arrival, duration, splats } = brushContact(strokes, width, height, footprint);
   let time = 0;
   function exchange(a, b, permeability) {
     const wa = water[a],
@@ -177,6 +216,7 @@ export function createInkWash(impression, strokes) {
     }
   }
   return {
+    splats,
     step,
     writeMasks,
     get dry() {

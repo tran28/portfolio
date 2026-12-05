@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { createInkWash, inkStepSeconds } from '../lib/inkWash';
 
 export function PooledInk({ painting, paused }) {
   const root = useRef(null);
   const played = useRef(false);
+  const [landed, setLanded] = useState([]);
   useLayoutEffect(() => {
     const holder = root.current;
     const print = holder.querySelector('img'),
@@ -67,8 +68,15 @@ export function PooledInk({ painting, paused }) {
       canvas.height = Math.round((w * print.naturalHeight) / print.naturalWidth);
       const startTime = performance.now();
       let simulated = 0;
+      let landedCount = 0;
+      setLanded([]);
       function draw(now) {
         const elapsed = (now - startTime) / 1000;
+        const previousCount = landedCount;
+        while (landedCount < wash.splats.length && wash.splats[landedCount].at <= elapsed) {
+          landedCount++;
+        }
+        if (landedCount !== previousCount) setLanded(wash.splats.slice(0, landedCount));
         if (simulated <= elapsed) {
           // Keep the nib on wall time and limit diffusion work on slower devices.
           simulated = Math.max(simulated, elapsed - 2 * inkStepSeconds);
@@ -122,6 +130,16 @@ export function PooledInk({ painting, paused }) {
     <span className="ink-painting" ref={root}>
       <img src={'/shore/' + painting.id + '.webp'} alt={painting.label} width="1620" height="540" />
       <canvas aria-hidden="true" />
+      <svg className="ink-splats" viewBox="0 0 720 240" aria-hidden="true" focusable="false">
+        {landed.map((drop, i) => (
+          <path
+            key={i}
+            transform={`translate(${drop.x} ${drop.y}) rotate(${drop.angle}) scale(${drop.width} ${drop.height})`}
+            opacity={drop.opacity}
+            d="M-1 .14C-1.12-.36-.61-.91-.15-.94C.23-1 .48-.64.83-.43C1.16-.14 1.02.25.81.54C.64.92.08 1.05-.29.88C-.65.83-.97.56-1 .14Z"
+          />
+        ))}
+      </svg>
     </span>
   );
 }

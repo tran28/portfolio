@@ -518,6 +518,14 @@
 .ink-painting[data-painting] img {
   opacity: 0;
 }
+.ink-splats {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #433e37;
+  pointer-events: none;
+}
 .shore-identity p {
   animation: arrive-on-shore 0.74s cubic-bezier(0.18, 0.75, 0.18, 1) 0.14s both;
 }
