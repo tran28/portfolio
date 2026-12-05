@@ -3,7 +3,7 @@ import { BreachingPod } from './BreachingPod';
 import { panoramaSpan } from '../lib/shoreGeometry';
 
 // The print supplies the shoreline geometry and pigment. Each cell lays down one
-// fleck of ink. Only the water coordinates are displaced by passing waves.
+// fleck of ink. Wind bends the pines and passing waves displace the water.
 const vertex = `
 attribute vec2 a_corner;
 varying vec2 v_uv;
@@ -30,10 +30,19 @@ void main(){
   float span=u_span;
   vec2 scene=vec2((v_uv.x+u_pos*(span-1.))/span,v_uv.y);
   vec2 pixel=scene*vec2(u_size.x*span,u_size.y);
-  // A distant camera drift and a small breeze in the pines, both anchored
-  // at the horizon so that the shore never slides against its reflection.
-  float canopy=(1.-smoothstep(.36,.79,scene.y))*(1.-smoothstep(.14,.24,scene.x)+smoothstep(.70,.85,scene.x));
-  pixel.x+=sin(u_time*.21)*1.75+canopy*(sin(u_time*.49-scene.x*13.)+sin(u_time*.93+scene.y*15.-scene.x*21.)*.29)*(3.8+1.1*sin(u_time*.19));
+  // The trunks meet the low left bank and the sloping right bluff at different heights.
+  float leftPines=1.-smoothstep(.125,.15,scene.x);
+  float rightPines=smoothstep(.73,.76,scene.x);
+  float roots=mix(.735+.035*smoothstep(.025,.10,scene.x),
+                  .64-.09*smoothstep(.82,.94,scene.x),rightPines);
+  float heightAboveRoots=max(roots-scene.y,0.);
+  float crownTop=mix(.42,.39-.22*smoothstep(.80,.88,scene.x),rightPines);
+  float canopy=(leftPines+rightPines)*smoothstep(crownTop-.025,crownTop,scene.y);
+  // A gust crosses the stand. The tips follow a little later and travel farther.
+  float phase=u_time*.64-scene.x*15.-heightAboveRoots*2.4;
+  float wind=sin(phase)*(.067+.018*sin(u_time*.23))+.014*sin(phase*1.8+scene.x*8.);
+  float sway=canopy*heightAboveRoots*u_size.y*smoothstep(0.,.13,heightAboveRoots)*wind;
+  pixel.x+=sin(u_time*.21)*1.75+sway;
   pixel.y+=sin(u_time*.18)*.7;
   // The near right bank juts into the water, with its toe at y=.92.
   float waterline=.80+.055*(1.-smoothstep(.13,.19,scene.x))
@@ -64,7 +73,7 @@ void main(){
   // Print graphite onto limestone paper. Dark banks collect ink, while the
   // open sky shows mostly the tooth of the paper. Clay marks pick out the rock.
   vec3 paper=vec3(.9373,.9216,.8863);
-  float tooth=noise(floor(pixel))-.5;
+  float tooth=noise(floor(pixel-vec2(sway,0.)))-.5;
   float land=smoothstep(.61,.80,scene.y);
   float shadow=1.-smoothstep(.065,.25+land*.13,l);
   float wash=1.-smoothstep(.065,.25+land*.13,tone);
