@@ -1,24 +1,30 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { Hud } from './components/Hud';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { ScrollToTop } from './components/ScrollToTop';
-import { ThemeProvider } from './theme/ThemeProvider';
+import { Contact } from './features/Contact';
 import { HomePage } from './pages/HomePage';
 import { DesignPage } from './pages/DesignPage';
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <BrowserRouter>
-        <ScrollToTop />
-        <div className="relative bg-paper text-ink">
-          <Hud />
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/design" element={<DesignPage />} />
-            <Route path="*" element={<HomePage />} />
-          </Routes>
-        </div>
-      </BrowserRouter>
-    </ThemeProvider>
+    <BrowserRouter>
+      <ScrollToTop />
+      <a className="skip" href="#content">
+        Skip to content
+      </a>
+      <Routes>
+        <Route
+          path="/design"
+          element={
+            <>
+              <main id="content" tabIndex={-1}>
+                <DesignPage />
+              </main>
+              <Contact />
+            </>
+          }
+        />
+        <Route path="*" element={<HomePage />} />
+      </Routes>
+    </BrowserRouter>
   );
 }

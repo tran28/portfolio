@@ -1,5 +1,5 @@
 /**
- * Section eyebrow — number and label in small mono caps. Kept deliberately
+ * Section eyebrow with a number and label in small mono caps. Kept deliberately
  * plain so the section heading carries the weight.
  */
 export function Eyebrow({ number, label, className = '' }) {

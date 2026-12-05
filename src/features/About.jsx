@@ -1,62 +1,35 @@
-import { Section } from '../components/ui/Section';
-import { Reveal } from '../components/anim/Reveal';
 import { about } from '../content/about';
-
-const QUOTE = {
-  lead: 'Some people say,',
-  emphasis: 'give the customers what they want.',
-  tail: "But that's not my approach. Our job is to figure out what they're going to want before they do.",
-  attribution: 'Steve Jobs',
-};
-
-const META = [
-  { label: 'Based in', value: 'Toronto, ON' },
-  { label: 'Focus', value: 'Product engineering' },
-  { label: 'Currently', value: 'Postilize' },
-];
+import { intro } from '../content/intro';
 
 export function About() {
-  const { paragraphs } = about;
-
   return (
-    <Section id="about" number="01" label="About" ariaLabel="About me">
-      <div className="grid grid-cols-12 gap-6">
-        <Reveal className="col-span-12 lg:col-span-10">
-          <blockquote className="text-display text-3xl leading-[1.15] text-ink sm:text-4xl md:text-5xl lg:text-[3.4vw] 2xl:text-[56px]">
-            {QUOTE.lead} <span className="italic text-accent">{QUOTE.emphasis}</span> {QUOTE.tail}
-          </blockquote>
-          <p className="text-mono mt-6 text-[11px] uppercase tracking-[0.18em] text-muted">
-            {QUOTE.attribution}
-          </p>
-        </Reveal>
-      </div>
+    <section className="biography" id="about" aria-labelledby="about-title">
+      <div className="bio-copy">
+        <h2 id="about-title">About</h2>
+        <p className="bio-intro">
+          {intro.tagline.line1} <em>{intro.tagline.line2}</em>
+        </p>
 
-      <div className="mt-20 grid grid-cols-12 gap-6 md:mt-28">
-        <aside className="col-span-12 lg:col-span-3">
-          <Reveal>
-            <dl className="hairline space-y-5 border-t pt-6">
-              {META.map((item) => (
-                <div key={item.label} className="flex flex-col gap-1">
-                  <dt className="text-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-                    {item.label}
-                  </dt>
-                  <dd className="text-sm leading-snug text-ink">{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
-        </aside>
-
-        <article className="col-span-12 lg:col-span-7 lg:col-start-5">
-          {paragraphs.map((p, i) => (
-            <Reveal key={i} delay={0.05 * i}>
-              <p className={`text-lg leading-[1.65] text-ink/85 lg:text-xl ${i > 0 ? 'mt-6' : ''}`}>
-                {p}
-              </p>
-            </Reveal>
+        <details className="role-details bio-more">
+          <summary>More about me</summary>
+          {about.paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
           ))}
-        </article>
+          <dl>
+            <dt>Based in</dt>
+            <dd>{intro.location}</dd>
+            <dt>Focus</dt>
+            <dd>Product engineering</dd>
+            <dt>Currently</dt>
+            <dd>Postilize</dd>
+          </dl>
+          <blockquote>
+            Some people say, <em>give the customers what they want.</em> But that&apos;s not my
+            approach. Our job is to figure out what they&apos;re going to want before they do.
+            <cite>Steve Jobs</cite>
+          </blockquote>
+        </details>
       </div>
-    </Section>
+    </section>
   );
 }

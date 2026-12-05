@@ -1,7 +1,7 @@
 {
   "name": "Matthew Tran",
   "short_name": "m.t.",
-  "description": "Matthew Tran — Software Engineer. Product engineering, full stack. Toronto, ON.",
+  "description": "Matthew Tran’s personal portfolio.",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
@@ -16,7 +16,7 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#eee8dc",
-  "background_color": "#eee8dc",
+  "theme_color": "#efebe2",
+  "background_color": "#efebe2",
   "display": "standalone"
 }

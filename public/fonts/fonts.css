@@ -1,0 +1,21 @@
+@font-face {
+  font-family: Baskervville;
+  src: url('/fonts/baskervville-latin-400-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Baskervville;
+  src: url('/fonts/baskervville-latin-400-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Hedvig Letters Sans;
+  src: url('/fonts/hedvig-letters-sans-latin-400-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}

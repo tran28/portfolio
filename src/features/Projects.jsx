@@ -1,80 +1,214 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Section } from '../components/ui/Section';
-import { Reveal } from '../components/anim/Reveal';
-import { Arrow } from '../components/ui/Arrow';
-import { projects } from '../content/projects';
+import { design } from '../content/design';
+import { BrushClose } from '../components/BrushClose';
+import { ShoreImpression } from '../components/ShoreImpression';
 
-export function Projects() {
+const destinations = {
+  cove: 'Open the film',
+  'nice-hair-salon': 'Visit the salon',
+  notif: 'Open in Figma',
+};
+
+function Study({ study }) {
+  const viewer = useRef(null),
+    enlargedVideo = useRef(null),
+    video = useRef(null),
+    manuallyPaused = useRef(false),
+    pausedOffscreen = useRef(false),
+    visible = useRef(false);
+  const [density, setDensity] = useState(() => window.devicePixelRatio || 1);
+  useEffect(() => {
+    const resize = () => setDensity(window.devicePixelRatio || 1);
+    window.addEventListener('resize', resize);
+    return () => {
+      window.removeEventListener('resize', resize);
+    };
+  }, []);
+  useEffect(() => {
+    const player = video.current;
+    if (!player) return;
+    function sync() {
+      if (document.hidden || !visible.current || viewer.current?.open) {
+        if (!player.paused) {
+          pausedOffscreen.current = true;
+          player.pause();
+        }
+      } else if (player.paused && !manuallyPaused.current) {
+        player.play().catch(() => {});
+      }
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible.current = entry.isIntersecting && entry.intersectionRatio >= 0.12;
+        sync();
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(player);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      player.pause();
+    };
+  }, []);
+  function enlarge() {
+    const player = video.current;
+    const playInViewer = !manuallyPaused.current;
+    viewer.current.showModal();
+    if (!player) return;
+    if (!player.paused) {
+      pausedOffscreen.current = true;
+      player.pause();
+    }
+    const large = enlargedVideo.current;
+    large.currentTime = player.currentTime;
+    if (playInViewer) large.play().catch(() => {});
+  }
+  function closeViewer() {
+    const player = video.current;
+    if (!player) return;
+    const large = enlargedVideo.current;
+    const wasPlaying = !large.paused;
+    large.pause();
+    player.currentTime = large.currentTime;
+    manuallyPaused.current = !wasPlaying;
+    if (wasPlaying && visible.current && !document.hidden) player.play().catch(() => {});
+  }
   return (
-    <Section id="projects" number="03" label="Projects" ariaLabel="Selected projects">
-      <div className="grid grid-cols-12 items-start gap-6">
-        <div className="col-span-12 self-start lg:sticky lg:top-24 lg:col-span-4">
-          <h2 className="text-display text-[10vw] leading-[0.95] lg:text-[5vw] 2xl:text-[80px]">
-            Things I&apos;ve <em className="italic text-accent">built.</em>
-          </h2>
-          <Link
-            to="/design"
-            className="group/arrow link-underline mt-8 inline-flex items-center gap-2 text-sm text-muted transition-colors duration-300 hover:text-ink"
+    <article className="archive-study" id={study.slug} aria-labelledby={'title-' + study.slug}>
+      <header className="study-title">
+        <p>
+          {study.year}
+          <span aria-hidden="true"> / </span>
+          {study.role}
+        </p>
+        <h2 id={'title-' + study.slug}>{study.title}</h2>
+      </header>
+      <figure className="study-print" style={{ '--native-limit': study.width / density + 'px' }}>
+        {study.video ? (
+          <video
+            ref={video}
+            autoPlay
+            muted
+            loop
+            playsInline
+            controls
+            preload="metadata"
+            poster={study.image}
+            src={study.video}
+            aria-label={study.title + ' motion study'}
+            width={study.width}
+            height={study.height}
+            onPlay={() => {
+              manuallyPaused.current = false;
+            }}
+            onPause={() => {
+              if (!pausedOffscreen.current && visible.current && !document.hidden) {
+                manuallyPaused.current = true;
+              }
+              pausedOffscreen.current = false;
+            }}
+          />
+        ) : (
+          <img
+            src={study.image}
+            alt={study.alt}
+            loading="lazy"
+            width={study.width}
+            height={study.height}
+          />
+        )}
+        <figcaption>
+          <span>{study.video ? 'Motion study' : 'Interface study'}</span>
+          <button
+            className="ink-focus"
+            onClick={enlarge}
+            aria-label={'View fullscreen for ' + study.title}
           >
-            Design work <Arrow dir="e" size={14} />
-          </Link>
-        </div>
-
-        <ol className="col-span-12 lg:col-span-7 lg:col-start-6">
-          {projects.map((project, i) => (
-            <ProjectRow key={project.title} project={project} index={i} />
-          ))}
-        </ol>
+            <span>View fullscreen</span>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 20 20"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+            >
+              <path d="M2 7V2h5m6 0h5v5M2 13v5h5m6 0h5v-5" />
+            </svg>
+          </button>
+        </figcaption>
+        <dialog
+          ref={viewer}
+          className="study-viewer"
+          aria-label={study.title + ' fullscreen view'}
+          onClose={closeViewer}
+        >
+          {study.video ? (
+            <video
+              ref={enlargedVideo}
+              muted
+              loop
+              playsInline
+              controls
+              preload="none"
+              poster={study.image}
+              src={study.video}
+              aria-label={study.title + ' motion study'}
+            />
+          ) : (
+            <img src={study.image} alt={study.alt} loading="lazy" />
+          )}
+          <div className="viewer-caption">
+            <span>{study.title}</span>
+            <button className="ink-focus" onClick={() => viewer.current.close()}>
+              <span>Close fullscreen</span> <BrushClose size={28} />
+            </button>
+          </div>
+        </dialog>
+      </figure>
+      <div className="study-note">
+        <p>{study.summary}</p>
+        <p className="study-credit">
+          {study.client} · {study.tags.join(' · ')}
+        </p>
+        <a href={study.href} target="_blank" rel="noreferrer">
+          {destinations[study.slug]} ↗
+        </a>
       </div>
-    </Section>
+    </article>
   );
 }
-
-function ProjectRow({ project, index }) {
-  const links = Object.entries(project.links ?? {});
-
+export function Projects() {
   return (
-    <Reveal as="li" delay={index * 0.04} amount={0.15}>
-      <article className="hairline grid grid-cols-12 gap-x-6 gap-y-2 border-t py-6">
-        <div className="col-span-12 lg:col-span-7">
-          <h3 className="text-display text-2xl leading-tight lg:text-3xl">
-            <a
-              href={project.href}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="group/arrow inline-flex items-baseline gap-2 text-ink/80 transition-colors duration-300 hover:text-ink"
-            >
-              {project.title}
-              <Arrow dir="ne" size={14} className="text-muted" />
-            </a>
-          </h3>
-          <p className="mt-2 max-w-md text-sm leading-relaxed text-ink/70">{project.description}</p>
+    <div className="design-folio">
+      <header className="folio-mast">
+        <Link to="/" className="folio-return">
+          <i className="personal-mark" aria-hidden="true" />
+          Portfolio
+        </Link>
+        <h1>
+          <span className="painted-ink">
+            Design <em>archive</em>
+          </span>
+        </h1>
+        <div className="folio-impression">
+          <ShoreImpression />
         </div>
-
-        <div className="col-span-12 flex flex-col gap-2 lg:col-span-4 lg:col-start-9 lg:items-end lg:text-right">
-          {project.status && (
-            <span className="text-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-              {project.status}
-            </span>
-          )}
-          {links.length > 0 && (
-            <ul className="text-mono flex flex-wrap gap-x-4 text-[11px] uppercase tracking-[0.18em] lg:justify-end">
-              {links.map(([label, url]) => (
-                <li key={label}>
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="link-underline text-muted transition-colors duration-300 hover:text-ink"
-                  >
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </article>
-    </Reveal>
+      </header>
+      <nav className="study-contents" aria-label="Jump to a design study">
+        {design.studies.map((s) => (
+          <a href={'#' + s.slug} key={s.slug} className="ink-focus">
+            <span>{s.title}</span>
+          </a>
+        ))}
+      </nav>
+      {design.studies.map((study) => (
+        <Study key={study.slug} study={study} />
+      ))}
+    </div>
   );
 }
